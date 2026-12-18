@@ -1,0 +1,16 @@
+{
+  "name": "100 Club Fitness Tracker",
+  "short_name": "100 Club",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d110e",
+  "theme_color": "#101411",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

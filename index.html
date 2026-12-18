@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101411">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="100 Club">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <title>100 Club – Fitness Tracker</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0d110e;--panel:#171e19;--panel2:#202a23;--line:#2b382f;--text:#f3f7f3;--muted:#a1afa5;--green:#b8f36b;--green2:#87c83d;--red:#ff8b83}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a261d 0%,var(--bg) 50%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom));}
+    .wrap{max-width:760px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 22px}.brand{font-size:13px;letter-spacing:.2em;font-weight:800;color:var(--green)}.date{color:var(--muted);font-size:13px}
+    h1{font-size:32px;line-height:1.05;margin:0 0 8px;letter-spacing:-.04em}.sub{color:var(--muted);margin:0 0 22px}
+    .card{background:linear-gradient(145deg,#1a231d,#141a16);border:1px solid var(--line);border-radius:20px;padding:17px;margin:13px 0;box-shadow:0 12px 30px #0002}
+    .section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.section-head h2{font-size:17px;margin:0}.eyebrow{font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+    .overall{display:flex;align-items:center;gap:17px}.ring{width:94px;height:94px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--green) var(--p,0%),#344238 0);position:relative}.ring:before{content:"";position:absolute;inset:8px;border-radius:50%;background:#18211b}.ring strong{z-index:1;font-size:23px}.overall-copy{flex:1}.overall-copy strong{font-size:21px;display:block}.overall-copy span{color:var(--muted);font-size:13px}
+    .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:13px}.metric-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:23px;margin:8px 0 10px;letter-spacing:-.03em}.metric input{width:100%;background:#101612;border:1px solid #3b4b3f;border-radius:10px;color:var(--text);font-size:18px;padding:10px;outline:none}.metric input:focus,input:focus{border-color:var(--green)}.unit{font-size:12px;color:var(--muted)}
+    .bar{height:7px;background:#344238;border-radius:10px;overflow:hidden}.bar i{height:100%;display:block;width:0;background:var(--green);border-radius:10px;transition:width .2s}
+    label{display:block;color:var(--muted);font-size:12px;margin:0 0 7px}.field{margin:12px 0}.field input,.field select{width:100%;background:#101612;border:1px solid #3b4b3f;border-radius:11px;color:var(--text);padding:12px;font-size:16px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btns{display:flex;gap:9px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:11px 14px;border-radius:12px;font-weight:650;font-size:13px}.btn.primary{background:var(--green);border-color:var(--green);color:#172011}.btn.danger{color:var(--red)}.hint{font-size:12px;color:var(--muted);line-height:1.5}.history-row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.history-row:last-child{border:0}.pill{border:1px solid var(--line);border-radius:20px;padding:4px 8px;color:var(--green);font-size:11px;white-space:nowrap}
+    .tabs{display:flex;gap:8px;margin:18px 0}.tab{flex:1}.tab.active{background:var(--green);color:#172011;border-color:var(--green)}.panel{display:none}.panel.active{display:block}
+    .notice{background:#222d24;border:1px solid #40513f;border-radius:13px;padding:12px;color:#c6d4c9;font-size:12px;line-height:1.5}.empty{color:var(--muted);text-align:center;padding:18px 0;font-size:13px}
+    @media(min-width:600px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.card{padding:20px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand">100 CLUB</div><div class="date" id="todayLabel"></div></div>
+  <h1>Show up.<br>Put the work in.</h1>
+  <p class="sub">Your daily training and nutrition log.</p>
+  <div class="tabs">
+    <button class="btn tab active" data-tab="today">Today</button>
+    <button class="btn tab" data-tab="history">History</button>
+    <button class="btn tab" data-tab="settings">Settings</button>
+  </div>
+
+  <section class="panel active" id="today">
+    <div class="card">
+      <div class="section-head"><h2>Daily progress</h2><span class="eyebrow" id="dateCaption">TODAY</span></div>
+      <div class="overall">
+        <div class="ring" id="ring"><strong id="overallPct">0%</strong></div>
+        <div class="overall-copy"><strong id="overallText">0 of 5 targets</strong><span>Exercise and nutrition goals completed</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-head"><h2>Training</h2><span class="eyebrow">DAILY TARGETS</span></div>
+      <div class="metrics">
+        <div class="metric"><div class="metric-top"><span>Press-ups</span><span>01</span></div><strong id="pushDisplay">0 / 100</strong><input id="push" type="number" min="0" step="1" inputmode="numeric" placeholder="Reps done"></div>
+        <div class="metric"><div class="metric-top"><span>Pull-ups</span><span>02</span></div><strong id="pullDisplay">0 / 100</strong><input id="pull" type="number" min="0" step="1" inputmode="numeric" placeholder="Reps done"></div>
+        <div class="metric"><div class="metric-top"><span>Squats</span><span>03</span></div><strong id="squatDisplay">0 / 100</strong><input id="squat" type="number" min="0" step="1" inputmode="numeric" placeholder="Reps done"></div>
+        <div class="metric"><div class="metric-top"><span>Run</span><span>04</span></div><strong id="runDisplay">0 / 3 km</strong><input id="run" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Distance (km)"></div>
+      </div>
+      <p class="hint">Enter your total for the day. You can split repetitions across multiple sets.</p>
+    </div>
+    <div class="card">
+      <div class="section-head"><h2>Nutrition</h2><span class="eyebrow">DAILY INTAKE</span></div>
+      <div class="row">
+        <div class="field"><label for="calories">Calories consumed (kcal)</label><input id="calories" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 2400"></div>
+        <div class="field"><label for="weight">Bodyweight (kg)</label><input id="weight" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Optional"></div>
+      </div>
+      <div class="metric-top"><span id="calorieCaption">0 / 2,400 kcal</span><span id="calorieStatus">No entry yet</span></div>
+      <div class="bar"><i id="calorieBar"></i></div>
+      <p class="hint">Calories are logged from your external tracker. The app does not calculate food calories.</p>
+    </div>
+    <div class="card">
+      <div class="section-head"><h2>Daily notes</h2><span class="eyebrow">OPTIONAL</span></div>
+      <div class="field"><textarea id="notes" rows="3" style="width:100%;background:#101612;border:1px solid #3b4b3f;border-radius:11px;color:var(--text);padding:12px;font:inherit" placeholder="Energy, recovery, how the session felt..."></textarea></div>
+      <div class="btns"><button class="btn primary" id="saveBtn">Save today's log</button><button class="btn" id="clearBtn">Clear this day</button></div>
+      <p class="hint" id="saveStatus" aria-live="polite">Changes are saved on this iPhone when you press Save.</p>
+    </div>
+    <div class="notice">Train progressively and allow recovery. Daily targets are goals to work towards, not a reason to train through pain or ignore fatigue.</div>
+  </section>
+
+  <section class="panel" id="history">
+    <div class="card">
+      <div class="section-head"><h2>Training history</h2><span class="eyebrow">RECENT DAYS</span></div>
+      <div id="historyList"></div>
+    </div>
+    <div class="card">
+      <div class="section-head"><h2>This week</h2><span class="eyebrow">MON–SUN</span></div>
+      <div class="metrics">
+        <div class="metric"><span class="unit">Press-ups</span><strong id="weekPush">0</strong></div>
+        <div class="metric"><span class="unit">Pull-ups</span><strong id="weekPull">0</strong></div>
+        <div class="metric"><span class="unit">Squats</span><strong id="weekSquat">0</strong></div>
+        <div class="metric"><span class="unit">Running</span><strong id="weekRun">0 km</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-head"><h2>Backup your data</h2><span class="eyebrow">IMPORTANT</span></div>
+      <p class="hint">Your records stay in this browser on this iPhone. Export a backup regularly, especially before changing phones or clearing Safari website data.</p>
+      <div class="btns"><button class="btn primary" id="exportBtn">Export backup</button><button class="btn" id="importBtn">Import backup</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+      <p class="hint" id="backupStatus" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="settings">
+    <div class="card">
+      <div class="section-head"><h2>Your targets</h2><span class="eyebrow">EDIT ANYTIME</span></div>
+      <div class="row">
+        <div class="field"><label for="targetPush">Press-ups (reps)</label><input id="targetPush" type="number" min="1"></div>
+        <div class="field"><label for="targetPull">Pull-ups (reps)</label><input id="targetPull" type="number" min="1"></div>
+        <div class="field"><label for="targetSquat">Squats (reps)</label><input id="targetSquat" type="number" min="1"></div>
+        <div class="field"><label for="targetRun">Run (km)</label><input id="targetRun" type="number" min="0.1" step="0.1"></div>
+        <div class="field"><label for="targetCalories">Calories (kcal)</label><input id="targetCalories" type="number" min="1"></div>
+      </div>
+      <div class="btns"><button class="btn primary" id="saveTargets">Save targets</button></div>
+      <p class="hint" id="targetStatus" aria-live="polite">Default targets: 100 press-ups, 100 pull-ups, 100 squats, 3 km run and 2,400 kcal. Change these to suit you.</p>
+    </div>
+    <div class="card">
+      <div class="section-head"><h2>Data & privacy</h2></div>
+      <p class="hint">Your logs and targets are stored in this browser on this device using local storage. They are not sent to a fitness database or synced to another device. The hosted app provides the code only.</p>
+      <p class="hint">If you use Private Browsing, clear website data or remove the app's website data, your saved records may be lost. Keep an exported backup.</p>
+    </div>
+  </section>
+</div>
+<script>
+const KEY='onehundredclub.logs.v1', SETTINGS='onehundredclub.settings.v1';
+const defaults={push:100,pull:100,squat:100,run:3,calories:2400};
+let targets={...defaults,...JSON.parse(localStorage.getItem(SETTINGS)||'{}')};
+const $=id=>document.getElementById(id);
+const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const readLogs=()=>JSON.parse(localStorage.getItem(KEY)||'{}');
+let logs=readLogs(), currentDate=todayKey();
+const fields=['push','pull','squat','run','calories','weight','notes'];
+function entry(){return logs[currentDate]||{}}
+function val(k){return $(k).value}
+function loadDay(){const e=entry();fields.forEach(k=>$(k).value=e[k]??'');render()}
+function updateFromInputs(){const e={...entry()};fields.forEach(k=>{const v=val(k);if(v!==''&&v!==null)e[k]=k==='notes'?v:Number(v);else delete e[k]});logs[currentDate]=e}
+function save(){updateFromInputs();if(Object.keys(logs[currentDate]).length===0)delete logs[currentDate];localStorage.setItem(KEY,JSON.stringify(logs));$('saveStatus').textContent='Saved on this iPhone.';render()}
+function pct(v,t){return Math.min(100,(Number(v)||0)/(Number(t)||1)*100)}
+function done(v,t){return Number(v||0)>=Number(t)}
+function render(){
+ const e=entry(), goals=[['push',targets.push],['pull',targets.pull],['squat',targets.squat],['run',targets.run],['calories',targets.calories]];
+ const completed=goals.filter(([k,t])=>e[k]!==undefined&&done(e[k],t)).length, p=Math.round(completed/5*100);
+ $('ring').style.setProperty('--p',p+'%');$('overallPct').textContent=p+'%';$('overallText').textContent=`${completed} of 5 targets`;
+ $('dateCaption').textContent=currentDate===todayKey()?'TODAY':new Date(currentDate+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+ [['push','pushDisplay'],['pull','pullDisplay'],['squat','squatDisplay']].forEach(([k,id])=>{$(id).textContent=`${Number(e[k]||0).toLocaleString()} / ${targets[k]}`});
+ $('runDisplay').textContent=`${Number(e.run||0).toLocaleString()} / ${targets.run} km`;
+ const cp=pct(e.calories,targets.calories);$('calorieCaption').textContent=`${Number(e.calories||0).toLocaleString()} / ${Number(targets.calories).toLocaleString()} kcal`;$('calorieBar').style.width=cp+'%';$('calorieStatus').textContent=e.calories===undefined?'No entry yet':(done(e.calories,targets.calories)?'Target reached':'In progress');
+}
+function renderHistory(){
+ const dates=Object.keys(logs).sort().reverse();$('historyList').innerHTML=dates.length?dates.slice(0,30).map(d=>{const e=logs[d]||{};const count=[['push',targets.push],['pull',targets.pull],['squat',targets.squat],['run',targets.run],['calories',targets.calories]].filter(([k,t])=>e[k]!==undefined&&done(e[k],t)).length;return `<div class="history-row"><span><b>${new Date(d+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</b><br><span style="color:var(--muted)">${e.run??0} km · ${e.calories??'—'} kcal</span></span><span class="pill">${count}/5 goals</span></div>`}).join(''):'<div class="empty">Your saved days will appear here.</div>';
+ const now=new Date(),monday=new Date(now);monday.setHours(0,0,0,0);monday.setDate(now.getDate()-((now.getDay()+6)%7));let totals={push:0,pull:0,squat:0,run:0};
+ Object.entries(logs).forEach(([d,e])=>{const dt=new Date(d+'T12:00:00');if(dt>=monday&&dt<=now)Object.keys(totals).forEach(k=>totals[k]+=Number(e[k]||0))});
+ $('weekPush').textContent=totals.push.toLocaleString();$('weekPull').textContent=totals.pull.toLocaleString();$('weekSquat').textContent=totals.squat.toLocaleString();$('weekRun').textContent=totals.run.toFixed(1)+' km';
+}
+function render(){const e=entry(),goals=[['push',targets.push],['pull',targets.pull],['squat',targets.squat],['run',targets.run],['calories',targets.calories]];const completed=goals.filter(([k,t])=>e[k]!==undefined&&done(e[k],t)).length,p=Math.round(completed/5*100);$('ring').style.setProperty('--p',p+'%');$('overallPct').textContent=p+'%';$('overallText').textContent=`${completed} of 5 targets`;$('dateCaption').textContent=currentDate===todayKey()?'TODAY':new Date(currentDate+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});[['push','pushDisplay'],['pull','pullDisplay'],['squat','squatDisplay']].forEach(([k,id])=>$(id).textContent=`${Number(e[k]||0).toLocaleString()} / ${targets[k]}`);$('runDisplay').textContent=`${Number(e.run||0).toLocaleString()} / ${targets.run} km`;const cp=pct(e.calories,targets.calories);$('calorieCaption').textContent=`${Number(e.calories||0).toLocaleString()} / ${Number(targets.calories).toLocaleString()} kcal`;$('calorieBar').style.width=cp+'%';$('calorieStatus').textContent=e.calories===undefined?'No entry yet':(done(e.calories,targets.calories)?'Target reached':'In progress');renderHistory()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');if(b.dataset.tab==='history')renderHistory()}));
+fields.forEach(k=>$(k).addEventListener('input',()=>{updateFromInputs();render()}));
+$('saveBtn').onclick=save;
+$('clearBtn').onclick=()=>{if(confirm('Clear this day\\'s entries?')){delete logs[currentDate];localStorage.setItem(KEY,JSON.stringify(logs));loadDay();$('saveStatus').textContent='This day has been cleared.'}};
+function loadTargets(){Object.keys(defaults).forEach(k=>$('target'+k[0].toUpperCase()+k.slice(1)).value=targets[k])}
+$('saveTargets').onclick=()=>{Object.keys(defaults).forEach(k=>{const v=Number($('target'+k[0].toUpperCase()+k.slice(1)).value);if(v>0)targets[k]=v});localStorage.setItem(SETTINGS,JSON.stringify(targets));$('targetStatus').textContent='Targets updated.';render()};
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,exported:new Date().toISOString(),targets,logs},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='100-club-backup-'+todayKey()+'.json';a.click();URL.revokeObjectURL(a.href);$('backupStatus').textContent='Backup file exported.'};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!data.logs||typeof data.logs!=='object')throw Error();if(!confirm('Import this backup and replace the current logs and targets? Export your current data first if you want to keep it.'))return;logs=data.logs;targets={...defaults,...(data.targets||{})};localStorage.setItem(KEY,JSON.stringify(logs));localStorage.setItem(SETTINGS,JSON.stringify(targets));loadTargets();loadDay();$('backupStatus').textContent='Backup restored.'}catch(e){$('backupStatus').textContent='Could not read that backup file.'}ev.target.value=''};
+$('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+loadTargets();loadDay();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
